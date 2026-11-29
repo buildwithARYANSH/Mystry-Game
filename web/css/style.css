@@ -1,0 +1,988 @@
+/**
+ * SQL Detective — Cyber Forensic Noir Stylesheet
+ * Deep slate & navy palette, glowing cyan/amber accents, retro HUD elements.
+ */
+
+:root {
+    --bg-darkest: #06080e;
+    --bg-darker: #0a0e18;
+    --bg-card: #0f1626;
+    --bg-panel: #141c2e;
+    --border-color: #1e293b;
+    --border-glow: #38bdf8;
+
+    --cyan: #38bdf8;
+    --cyan-dim: rgba(56, 189, 248, 0.12);
+    --yellow: #f59e0b;
+    --yellow-dim: rgba(245, 158, 11, 0.12);
+    --red: #f43f5e;
+    --red-dim: rgba(244, 63, 94, 0.12);
+    --green: #10b981;
+    --green-dim: rgba(16, 185, 129, 0.12);
+    --purple: #a855f7;
+
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-dim: #64748b;
+
+    --font-heading: 'Orbitron', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'Share Tech Mono', 'Fira Code', 'Courier New', monospace;
+    --font-body: 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-darkest);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* CRT Scanline effect overlay disabled for clean visual calm */
+.scanline-overlay {
+    display: none;
+}
+
+/* =====================================================================
+   1. TOP NAVIGATION / STATUS HUD
+   ===================================================================== */
+.top-nav {
+    height: 54px;
+    background: var(--bg-darker);
+    border-bottom: 1.5px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 100;
+}
+
+.brand-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-badge {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 18px;
+}
+
+.brand-title {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    letter-spacing: 1.5px;
+    color: var(--cyan);
+}
+
+.brand-subtitle {
+    font-size: 11px;
+    color: var(--yellow);
+    font-family: var(--font-mono);
+}
+
+.case-status-bar {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.status-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--bg-card);
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 5px var(--red);
+}
+
+.clue-progress-container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 170px;
+}
+
+.clue-progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.clue-bar-track {
+    width: 100%;
+    height: 6px;
+    background: var(--bg-darkest);
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.clue-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    box-shadow: 0 0 8px var(--cyan);
+    transition: width 0.4s ease;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* =====================================================================
+   2. MAIN SPLIT SCREEN LAYOUT
+   ===================================================================== */
+.main-container {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+/* LEFT COLUMN: 2D GAME WORLD */
+.game-pane {
+    flex: 1.25;
+    position: relative;
+    background: #070a12;
+    border-right: 2px solid var(--border-color);
+    overflow: hidden;
+}
+
+#gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* RIGHT COLUMN: FORENSIC SQL TERMINAL */
+.terminal-pane {
+    flex: 1;
+    background: var(--bg-darker);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.terminal-header {
+    height: 44px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+}
+
+.terminal-title {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quick-templates-bar {
+    padding: 8px 12px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+}
+
+.quick-templates-bar::-webkit-scrollbar {
+    height: 4px;
+}
+
+.quick-query-btn {
+    white-space: nowrap;
+    background: var(--bg-darker);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.quick-query-btn:hover {
+    color: var(--cyan);
+    border-color: var(--cyan);
+    background: var(--cyan-dim);
+}
+
+.editor-wrapper {
+    padding: 12px;
+    background: var(--bg-darker);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sql-textarea {
+    width: 100%;
+    height: 100px;
+    background: #04060a;
+    color: #38bdf8;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+}
+
+.sql-textarea:focus {
+    border-color: var(--cyan);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.5), 0 0 8px var(--cyan-dim);
+}
+
+.editor-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.editor-shortcuts {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+}
+
+.table-select {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+}
+
+.results-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #060910;
+}
+
+.results-meta-bar {
+    padding: 6px 12px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.meta-success {
+    color: var(--green);
+}
+
+.meta-error {
+    color: var(--red);
+}
+
+.results-container {
+    flex: 1;
+    overflow: auto;
+    padding: 12px;
+}
+
+/* RESULTS TABLE STYLES */
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.results-table th {
+    background: var(--bg-panel);
+    color: var(--cyan);
+    font-weight: 600;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.results-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+}
+
+.results-table tr:hover td {
+    background: rgba(0, 240, 255, 0.05);
+}
+
+.cell-null {
+    color: var(--text-dim);
+    font-style: italic;
+}
+
+.cell-number {
+    color: var(--green);
+}
+
+.cell-highlight-suspicious {
+    color: var(--red);
+    font-weight: bold;
+    background: rgba(255, 42, 85, 0.12);
+}
+
+/* SQL ERROR BOX */
+.sql-error-box {
+    display: flex;
+    gap: 12px;
+    background: rgba(255, 42, 85, 0.08);
+    border: 1px solid var(--red);
+    border-radius: 6px;
+    padding: 14px;
+    color: #ff8599;
+}
+
+.sql-error-box pre {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    white-space: pre-wrap;
+    margin-top: 6px;
+}
+
+/* =====================================================================
+   3. BUTTONS & UI CONTROLS
+   ===================================================================== */
+.btn {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: bold;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    border: none;
+    outline: none;
+}
+
+.btn-primary {
+    background: var(--cyan);
+    color: #000;
+}
+
+.btn-primary:hover {
+    background: #4ef4ff;
+    box-shadow: 0 0 10px var(--cyan);
+}
+
+.btn-warning {
+    background: var(--yellow);
+    color: #000;
+}
+
+.btn-warning:hover {
+    background: #ffe347;
+    box-shadow: 0 0 10px var(--yellow);
+}
+
+.btn-danger {
+    background: var(--red);
+    color: #fff;
+}
+
+.btn-danger:hover {
+    background: #ff5577;
+    box-shadow: 0 0 10px var(--red);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.btn-outline:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: var(--cyan-dim);
+}
+
+.btn-secondary {
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+    border-color: var(--cyan);
+}
+
+/* =====================================================================
+   4. MODALS (DIALOGUE, ACCUSATION, HINT, DEMO)
+   ===================================================================== */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-backdrop.hidden {
+    display: none;
+}
+
+.modal-card {
+    background: var(--bg-card);
+    border: 2px solid var(--cyan);
+    border-radius: 10px;
+    width: 640px;
+    max-width: 90vw;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.25);
+    overflow: hidden;
+    animation: modalPop 0.25s ease-out;
+}
+
+.modal-card-lg {
+    width: 820px;
+}
+
+@keyframes modalPop {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+    background: var(--bg-panel);
+    padding: 12px 18px;
+    border-bottom: 1.5px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.modal-avatar {
+    font-size: 24px;
+}
+
+.modal-title {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    color: #fff;
+}
+
+.modal-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-top: 2px;
+    display: inline-block;
+}
+
+.badge-warning { background: var(--yellow-dim); color: var(--yellow); border: 1px solid var(--yellow); }
+.badge-cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid var(--cyan); }
+.badge-danger { background: var(--red-dim); color: var(--red); border: 1px solid var(--red); }
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 24px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.modal-close-btn:hover {
+    color: var(--red);
+}
+
+.modal-body {
+    padding: 18px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.modal-query-box {
+    margin-top: 14px;
+    background: #05070d;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.query-box-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--yellow);
+    margin-bottom: 6px;
+}
+
+.modal-query-code {
+    background: #020306;
+    padding: 8px 10px;
+    border-radius: 4px;
+    color: var(--cyan);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    margin-bottom: 10px;
+    overflow-x: auto;
+}
+
+/* FORENSIC CARD DETAILS */
+.forensic-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #e2e8f0;
+    margin-bottom: 12px;
+}
+
+.forensic-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.meta-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+.tag-clue {
+    background: var(--yellow-dim);
+    border-color: var(--yellow);
+    color: var(--yellow);
+}
+
+.npc-quote-box {
+    background: rgba(0, 240, 255, 0.05);
+    border-left: 3px solid var(--cyan);
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-style: italic;
+    color: #bae6fd;
+}
+
+.forensic-notes h4 {
+    font-size: 12px;
+    color: var(--yellow);
+    font-family: var(--font-heading);
+    margin-bottom: 4px;
+}
+
+.forensic-notes p {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+/* =====================================================================
+   5. CLUE DRAWER & NOTIFICATION TOASTS
+   ===================================================================== */
+.clue-drawer {
+    position: fixed;
+    top: 54px;
+    right: -380px;
+    width: 380px;
+    height: calc(100vh - 54px);
+    background: var(--bg-darker);
+    border-left: 2px solid var(--yellow);
+    box-shadow: -5px 0 25px rgba(0,0,0,0.7);
+    transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+}
+
+.clue-drawer.open {
+    right: 0;
+}
+
+.clue-drawer-header {
+    padding: 14px 18px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.clue-drawer-title {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    color: var(--yellow);
+}
+
+.clue-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.clue-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--yellow);
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.clue-item-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.clue-id-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--yellow);
+    font-weight: bold;
+}
+
+.clue-time {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+}
+
+.clue-item-title {
+    font-size: 12px;
+    font-weight: bold;
+    color: #fff;
+    margin-bottom: 6px;
+}
+
+.clue-item-desc {
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+/* CLUE POPUP TOASTS */
+.toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 2000;
+}
+
+.clue-toast {
+    background: #081520;
+    border: 2px solid var(--green);
+    border-radius: 8px;
+    padding: 14px 18px;
+    width: 380px;
+    box-shadow: 0 0 25px rgba(0, 255, 157, 0.35);
+    animation: toastSlideIn 0.35s ease;
+}
+
+.toast-fadeout {
+    animation: toastFadeOut 0.5s forwards;
+}
+
+@keyframes toastSlideIn {
+    from { transform: translateX(100px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes toastFadeOut {
+    to { opacity: 0; transform: translateY(-20px); }
+}
+
+.toast-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    margin-bottom: 4px;
+}
+
+.toast-headline {
+    font-size: 13px;
+    color: #fff;
+    font-family: var(--font-heading);
+    margin-bottom: 4px;
+}
+
+.toast-desc {
+    font-size: 11px;
+    color: #cbd5e1;
+    line-height: 1.4;
+}
+
+/* =====================================================================
+   6. ACCUSATION INTERROGATION & CERTIFICATE
+   ===================================================================== */
+.question-group {
+    background: var(--bg-darker);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 14px;
+}
+
+.question-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cyan);
+    display: block;
+    margin-bottom: 8px;
+}
+
+.option-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+    cursor: pointer;
+}
+
+.option-row input[type="radio"] {
+    margin-top: 2px;
+    accent-color: var(--yellow);
+}
+
+.verdict-banner {
+    text-align: center;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.verdict-banner.success {
+    background: rgba(0, 255, 157, 0.1);
+    border: 2px solid var(--green);
+}
+
+.verdict-banner.failure {
+    background: rgba(255, 42, 85, 0.1);
+    border: 2px solid var(--red);
+}
+
+.verdict-icon {
+    font-size: 38px;
+    margin-bottom: 6px;
+}
+
+.verdict-title {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    color: #fff;
+}
+
+.verdict-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+.culprit-card {
+    background: var(--bg-darker);
+    border: 1.5px solid var(--yellow);
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 16px;
+    position: relative;
+}
+
+.culprit-badge {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    background: var(--red);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+
+.highlight-culprit {
+    color: var(--yellow);
+    font-weight: bold;
+}
+
+.timeline-container {
+    border-left: 2px solid var(--cyan);
+    padding-left: 14px;
+    margin: 12px 0 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.timeline-event {
+    position: relative;
+}
+
+.timeline-event::before {
+    content: '';
+    position: absolute;
+    left: -19px;
+    top: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+}
+
+.event-time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--cyan);
+    font-weight: bold;
+}
+
+.event-desc {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 2px;
+}
+
+.certificate-container {
+    background: #0c1524;
+    border: 3px double var(--yellow);
+    padding: 18px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.cert-header {
+    text-align: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+}
+
+.cert-header span {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--yellow);
+}
+
+.cert-header h3 {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    color: #fff;
+    letter-spacing: 1px;
+}
+
+.cert-text {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.cert-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+}
+
+.cert-stat span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-dim);
+}
+
+.cert-stat strong {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--green);
+}
+
+.verdict-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+/* =====================================================================
+   7. KEYFRAME ANIMATIONS
+   ===================================================================== */
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.9); }
+}
+
+.hidden {
+    display: none !important;
+}

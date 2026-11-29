@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕵️ SQL Detective — Forensic 2D Database Mystery Game</title>
+    
+    <!-- Google Fonts: Orbitron & Share Tech Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- Cyber Forensic Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- CRT Scanline Overlay -->
+    <div class="scanline-overlay"></div>
+
+    <!-- 1. TOP STATUS BAR / NAVIGATION -->
+    <header class="top-nav">
+        <div class="brand-section">
+            <span class="brand-badge">🕵️</span>
+            <div>
+                <h1 class="brand-title">SQL DETECTIVE</h1>
+                <span class="brand-subtitle">CASE #047: PROJECT NIGHTFALL • FORENSIC DBMS CONSOLE</span>
+            </div>
+        </div>
+
+        <div class="case-status-bar">
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                <span>INCIDENT: <strong>LAB-302 @ 23:47:00</strong></span>
+            </div>
+
+            <!-- Clue Discovery Progress -->
+            <div class="clue-progress-container" id="toggleCluesBtn" title="Click to view discovered clues" style="cursor: pointer;">
+                <div class="clue-progress-header">
+                    <span>EVIDENCE CLUES</span>
+                    <strong id="clueCountBadge" style="color: var(--yellow);">0 / 7 (0%)</strong>
+                </div>
+                <div class="clue-bar-track">
+                    <div class="clue-bar-fill" id="clueProgressBar" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-actions">
+            <button type="button" class="btn btn-outline" id="briefingBtn">📖 BRIEFING</button>
+            <button type="button" class="btn btn-warning" id="hintBtn">💡 TACTICAL HINT</button>
+            <button type="button" class="btn btn-danger" id="accuseBtn">⚖️ ACCUSE</button>
+            <button type="button" class="btn btn-primary" id="demoBtn">⚡ TEACHER DEMO</button>
+            <button type="button" class="btn btn-secondary" id="soundToggleBtn" title="Toggle audio sound effects">🔊</button>
+            <button type="button" class="btn btn-outline" id="resetBtn" title="Reset and reseed database">🔄 RESET</button>
+        </div>
+    </header>
+
+    <!-- 2. MAIN SPLIT SCREEN: 2D GAME WORLD (LEFT) + SQL TERMINAL (RIGHT) -->
+    <main class="main-container">
+        
+        <!-- LEFT: 2D CAMPUS GAME CANVAS -->
+        <section class="game-pane">
+            <canvas id="gameCanvas"></canvas>
+        </section>
+
+        <!-- RIGHT: FORENSIC SQL TERMINAL -->
+        <section class="terminal-pane">
+            
+            <!-- Terminal Header -->
+            <div class="terminal-header">
+                <div class="terminal-title">
+                    <span>💻</span>
+                    <span>RELATIONAL FORENSIC SQL TERMINAL</span>
+                </div>
+                <div>
+                    <select class="table-select" id="quickTableSelect">
+                        <option value="">-- Quick Table Inspector --</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Quick Template Queries -->
+            <div class="quick-templates-bar">
+                <span style="font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); margin-right: 4px;">TEMPLATES:</span>
+                <button type="button" class="quick-query-btn" data-query="SELECT * FROM AccessLog WHERE entry_time BETWEEN '23:35:00' AND '23:55:00' ORDER BY entry_time;">1. Timeline (23:35-23:55)</button>
+                <button type="button" class="quick-query-btn" data-query="SELECT p.name, p.role, ac.card_id FROM Person p JOIN AccessCard ac ON p.person_id = ac.person_id WHERE ac.card_id = 104;">2. Card #104 Owner</button>
+                <button type="button" class="quick-query-btn" data-query="SELECT p.name, v.registration_number, vl.gate_id, vl.timestamp, vl.direction FROM VehicleLog vl JOIN Vehicle v ON vl.vehicle_id = v.vehicle_id JOIN Person p ON v.person_id = p.person_id WHERE p.person_id = 2;">3. Vehicle Gate Exit</button>
+                <button type="button" class="quick-query-btn" data-query="SELECT * FROM CameraLog WHERE timestamp BETWEEN '23:40:00' AND '23:50:00' ORDER BY timestamp;">4. CCTV Blackout</button>
+                <button type="button" class="quick-query-btn" data-query="SELECT * FROM AuditLog WHERE table_name = 'InventoryItem' ORDER BY timestamp;">5. Audit Trail</button>
+                <button type="button" class="quick-query-btn" data-query="SELECT m.message_id, s.name AS sender, r.name AS receiver, m.timestamp, m.message_text FROM Message m JOIN Person s ON m.sender_id = s.person_id JOIN Person r ON m.receiver_id = r.person_id WHERE m.is_encrypted = 1;">6. Encrypted Comms</button>
+                <button type="button" class="quick-query-btn" data-query="SELECT * FROM v_suspicious_activity;">7. Suspicious View</button>
+            </div>
+
+            <!-- Query Input Editor -->
+            <div class="editor-wrapper">
+                <textarea 
+                    class="sql-textarea" 
+                    id="sqlInput" 
+                    placeholder="Enter standard SQL query (e.g. SELECT * FROM AccessLog WHERE entry_time >= '23:35:00';)"
+                    spellcheck="false"
+                >SELECT * FROM AccessLog WHERE entry_time BETWEEN '23:35:00' AND '23:55:00' ORDER BY entry_time;</textarea>
+                
+                <div class="editor-controls">
+                    <span class="editor-shortcuts">Shortcuts: <strong>Ctrl + Enter</strong> to execute • 18 Tables in 3NF</span>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn btn-outline" id="clearQueryBtn">CLEAR</button>
+                        <button type="button" class="btn btn-primary" id="runQueryBtn">⚡ EXECUTE QUERY</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Query Results Table Section -->
+            <div class="results-section">
+                <div class="results-meta-bar" id="resultsMeta">
+                    <span class="meta-success">Ready. Click any room or object in the 2D world to inspect.</span>
+                    <span style="color: var(--text-dim);">SQLite 3.x Engine</span>
+                </div>
+                <div class="results-container" id="resultsContainer">
+                    <div style="text-align: center; padding: 40px 20px; color: var(--text-dim); font-family: var(--font-mono);">
+                        <p style="font-size: 24px; margin-bottom: 8px;">🕵️</p>
+                        <p>No query executed yet.</p>
+                        <p style="font-size: 11px; margin-top: 4px;">Click <strong>EXECUTE QUERY</strong> or walk the detective to any room or evidence object.</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         3. MODALS & OVERLAYS
+         ===================================================================== -->
+
+    <!-- DIALOGUE & EVIDENCE MODAL -->
+    <div class="modal-backdrop hidden" id="dialogueModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <span class="modal-avatar" id="modalAvatar">🔍</span>
+                    <div>
+                        <h3 class="modal-title" id="modalTitle">Evidence Dossier</h3>
+                        <span class="modal-badge badge-warning" id="modalBadge">EVIDENCE</span>
+                    </div>
+                </div>
+                <button type="button" class="modal-close-btn" id="modalCloseBtn">&times;</button>
+            </div>
+            
+            <div class="modal-body" id="modalBody"></div>
+
+            <div class="modal-query-box hidden" id="modalQueryBox" style="margin: 0 18px 18px 18px;">
+                <div class="query-box-title">💡 RECOMMENDED FORENSIC SQL QUERY:</div>
+                <pre class="modal-query-code" id="modalQueryCode"></pre>
+                <button type="button" class="btn btn-primary" id="modalLoadQueryBtn" style="width: 100%;">LOAD & EXECUTE IN TERMINAL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACCUSATION INTERROGATION MODAL -->
+    <div class="modal-backdrop hidden" id="accusationModal">
+        <div class="modal-card modal-card-lg">
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <span class="modal-avatar">⚖️</span>
+                    <div>
+                        <h3 class="modal-title">COURT OF INQUIRY: FINAL ACCUSATION</h3>
+                        <span class="modal-badge badge-danger">SUBMIT FORMAL INDICTMENT</span>
+                    </div>
+                </div>
+                <button type="button" class="modal-close-btn" id="accusationCloseBtn">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                
+                <!-- Accusation Form -->
+                <form id="accusationForm">
+                    <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 16px; line-height: 1.5;">
+                        To secure a conviction, the District Attorney requires absolute proof for each element of the crime. Every choice must match the records found in your database queries.
+                    </p>
+
+                    <!-- Question 1 -->
+                    <div class="question-group">
+                        <label>Question 1: Who physically executed the theft and diversion?</label>
+                        <div class="option-row"><input type="radio" name="ans1" value="1" id="q1_1"><label for="q1_1">Dr. Alok Nath (Director)</label></div>
+                        <div class="option-row"><input type="radio" name="ans1" value="2" id="q1_2"><label for="q1_2">Arjun Mehra (Senior Quantum Engineer)</label></div>
+                        <div class="option-row"><input type="radio" name="ans1" value="3" id="q1_3"><label for="q1_3">Priya Shah (Quantum Researcher)</label></div>
+                        <div class="option-row"><input type="radio" name="ans1" value="4" id="q1_4"><label for="q1_4">Rohit Verma (Campus Security Guard)</label></div>
+                        <div class="option-row"><input type="radio" name="ans1" value="5" id="q1_5"><label for="q1_5">Vikram Sethi (Database Administrator)</label></div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="question-group">
+                        <label>Question 2: Whose card was swiped in Storage at 23:44, and why was it a false lead?</label>
+                        <div class="option-row"><input type="radio" name="ans2" value="1" id="q2_1"><label for="q2_1">Priya Shah's card (#105) was cloned</label></div>
+                        <div class="option-row"><input type="radio" name="ans2" value="2" id="q2_2"><label for="q2_2">Arjun Mehra's card (#104) was stolen from Locker B-04 while his car exited campus at 23:42</label></div>
+                        <div class="option-row"><input type="radio" name="ans2" value="3" id="q2_3"><label for="q2_3">Admin Vikram Sethi created a temporary visitor badge</label></div>
+                        <div class="option-row"><input type="radio" name="ans2" value="4" id="q2_4"><label for="q2_4">Marcus Vance forged a fake RFID frequency</label></div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="question-group">
+                        <label>Question 3: How was camera CAM-04 in Storage evaded during the critical window?</label>
+                        <div class="option-row"><input type="radio" name="ans3" value="1" id="q3_1"><label for="q3_1">The lens was sprayed with paint</label></div>
+                        <div class="option-row"><input type="radio" name="ans3" value="2" id="q3_2"><label for="q3_2">A 3-minute physical hardware bypass loop was activated (23:43 - 23:46)</label></div>
+                        <div class="option-row"><input type="radio" name="ans3" value="3" id="q3_3"><label for="q3_3">The power grid to Building 1 was shut off</label></div>
+                    </div>
+
+                    <!-- Question 4 -->
+                    <div class="question-group">
+                        <label>Question 4: What database tampering operation did the perpetrator perform at 23:52?</label>
+                        <div class="option-row"><input type="radio" name="ans4" value="1" id="q4_1"><label for="q4_1">Deleted all rows from the AccessLog table</label></div>
+                        <div class="option-row"><input type="radio" name="ans4" value="2" id="q4_2"><label for="q4_2">Faked an UPDATE on InventoryItem to disguise prototype location using admin_02 credentials</label></div>
+                        <div class="option-row"><input type="radio" name="ans4" value="3" id="q4_3"><label for="q4_3">Dropped the entire AuditLog table</label></div>
+                    </div>
+
+                    <!-- Question 5 -->
+                    <div class="question-group">
+                        <label>Question 5: What decisive digital/physical evidence confirms the perpetrator's guilt?</label>
+                        <div class="option-row"><input type="radio" name="ans5" value="1" id="q5_1"><label for="q5_1">Fingerprints found on the cafeteria coffee machine</label></div>
+                        <div class="option-row"><input type="radio" name="ans5" value="2" id="q5_2"><label for="q5_2">Intercepted encrypted messages detailing the decoy card & HVAC duct stash location</label></div>
+                        <div class="option-row"><input type="radio" name="ans5" value="3" id="q5_3"><label for="q5_3">GPS tracker planted on Arjun's vehicle</label></div>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+                        <button type="button" class="btn btn-outline" onclick="window.accusationManager.hide()">CANCEL</button>
+                        <button type="submit" class="btn btn-danger">SUBMIT FORMAL INDICTMENT</button>
+                    </div>
+                </form>
+
+                <!-- Accusation Results / Verdict & Certificate container -->
+                <div class="hidden" id="accusationResult"></div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- TACTICAL HINT MODAL -->
+    <div class="modal-backdrop hidden" id="hintModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <span class="modal-avatar">💡</span>
+                    <div>
+                        <h3 class="modal-title">CHIEF DETECTIVE TACTICAL HINT</h3>
+                        <span class="modal-badge badge-warning" id="hintStage">STAGE 1</span>
+                    </div>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="document.getElementById('hintModal').classList.add('hidden')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 14px; line-height: 1.6; color: #e2e8f0; margin-bottom: 14px;" id="hintText"></p>
+                
+                <div class="modal-query-box">
+                    <div class="query-box-title">SUGGESTED SQL QUERY:</div>
+                    <pre class="modal-query-code" id="hintQuery"></pre>
+                    <button type="button" class="btn btn-primary" id="hintUseQueryBtn" style="width: 100%;">APPLY QUERY & TELEPORT TO LOCATION</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5-MINUTE EXAMINER DEMO CONTROLLER -->
+    <div class="modal-backdrop hidden" id="demoModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <span class="modal-avatar">⚡</span>
+                    <div>
+                        <h3 class="modal-title">5-MINUTE EXAMINER DEMO WALKTHROUGH</h3>
+                        <span class="modal-badge badge-cyan" id="demoStepText">STAGE 1</span>
+                    </div>
+                </div>
+                <button type="button" class="modal-close-btn" id="demoCloseBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="forensic-dossier">
+                    <p style="font-size: 13px; color: var(--yellow); font-family: var(--font-heading); margin-bottom: 6px;">Examiner Presentation Script:</p>
+                    <p class="forensic-desc" id="demoExplanation"></p>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
+                    <button type="button" class="btn btn-primary" id="demoNextBtn">NEXT DEMO STEP ➔</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLUE DRAWER (SLIDES IN FROM RIGHT) -->
+    <aside class="clue-drawer" id="clueDrawer">
+        <div class="clue-drawer-header">
+            <h4 class="clue-drawer-title">🔓 UNLOCKED FORENSIC DOSSIER</h4>
+            <button type="button" class="modal-close-btn" onclick="document.getElementById('clueDrawer').classList.remove('open')">&times;</button>
+        </div>
+        <div class="clue-list" id="clueList"></div>
+    </aside>
+
+    <!-- NOTIFICATION TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- =====================================================================
+         4. JAVASCRIPT LOGIC SCRIPTS
+         ===================================================================== -->
+    <script src="js/mapData.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/dialogue.js"></script>
+    <script src="js/accusation.js"></script>
+    <script src="js/terminal.js"></script>
+    <script src="js/game.js"></script>
+
+    <script>
+        // Initialize game when page finishes loading
+        window.addEventListener("DOMContentLoaded", () => {
+            window.campusGame = new CampusGame("gameCanvas");
+
+            // Animation Game Loop (60 FPS)
+            function loop() {
+                window.campusGame.update();
+                window.campusGame.render();
+                requestAnimationFrame(loop);
+            }
+            requestAnimationFrame(loop);
+
+            // Bind top navigation buttons
+            document.getElementById("briefingBtn").addEventListener("click", () => {
+                window.dialogueSystem.showBriefing();
+            });
+
+            document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+                const on = sounds.toggle();
+                e.currentTarget.textContent = on ? "🔊" : "🔇";
+            });
+
+            document.getElementById("resetBtn").addEventListener("click", async () => {
+                if (confirm("Reset database to initial state for Case #047?")) {
+                    try {
+                        const res = await fetch("/api/reset", { method: "POST" });
+                        const data = await res.json();
+                        alert(data.message);
+                        window.terminal.loadClues();
+                        window.terminal.loadTables();
+                    } catch (e) {
+                        alert("Reset error.");
+                    }
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
