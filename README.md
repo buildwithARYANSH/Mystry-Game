@@ -23,7 +23,7 @@ python detective.py
 
 ### 4. Launch 5-Minute Automated Demo Mode (Terminal or Web)
 - Terminal: `python detective.py --demo`
-- Web: Click the **⚡ TEACHER DEMO** button in the top navigation bar!
+- Web: Click the **⚡ DEMO** button in the top navigation bar!
 
 ### 5. Reset / Reseed Database
 ```bash
